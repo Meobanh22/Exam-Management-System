@@ -136,7 +136,9 @@ def generate_room():
         rooms.append({"roomId": room_name, "rows": rows, "cols": cols})
     return rooms
 
-with open(os.path.join(SCRIPT_DIR, "room.json"), "w", encoding="utf-8") as f:
-    json.dump(generate_room(), f, ensure_ascii=False, indent=4)
-with open(os.path.join(SCRIPT_DIR, "student.json"), "w", encoding="utf-8") as f:
-    json.dump([generate_student() for _ in range(random.randint(8000, 9000))], f, ensure_ascii=False, indent=4)
+if __name__ == "__main__":
+    with open(os.path.join(SCRIPT_DIR, "room.json"), "w", encoding="utf-8") as f:
+        json.dump(generate_room(), f, ensure_ascii=False, indent=4)
+    with open(os.path.join(SCRIPT_DIR, "student.json"), "w", encoding="utf-8") as f:
+        json.dump([generate_student() for _ in range(random.randint(8000, 9000))], f, ensure_ascii=False, indent=4)
+    used_id.clear()
