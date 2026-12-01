@@ -7,7 +7,6 @@ obj/*
 *.obj
 *.dll
 *.so
-SPEC.md
 *.pdf
 scrap.py
 
