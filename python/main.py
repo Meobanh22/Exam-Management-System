@@ -89,6 +89,7 @@ def show_schedule(students, rooms, subjects):
         ],
         style=CUSTOM_STYLE,
         pointer=">",
+        instruction="Dùng phím mũi tên để chọn, Enter để xác nhận",
     ).ask()
     if preset_choice is None:
         return
@@ -136,15 +137,15 @@ def show_schedule(students, rooms, subjects):
 def show_header(students, rooms, subjects):
     console.clear()
     info = (
-        f"[bold #38bdf8]EXAM MANAGEMENT SYSTEM[/bold #38bdf8]\n"
-        f"[#cbd5e1]Students:[/#cbd5e1] [bold #ffffff]{len(students)}[/bold #ffffff]   "
-        f"[#cbd5e1]Rooms:[/#cbd5e1] [bold #ffffff]{len(rooms)}[/bold #ffffff]   "
-        f"[#cbd5e1]Subjects:[/#cbd5e1] [bold #ffffff]{len(subjects)}[/bold #ffffff]"
+        f"[bold #38bdf8]HỆ THỐNG TỔ CHỨC & QUẢN LÝ KỲ THI[/bold #38bdf8]\n"
+        f"[#cbd5e1]Sinh viên:[/#cbd5e1] [bold #ffffff]{len(students)}[/bold #ffffff]   "
+        f"[#cbd5e1]Phòng thi:[/#cbd5e1] [bold #ffffff]{len(rooms)}[/bold #ffffff]   "
+        f"[#cbd5e1]Môn học:[/#cbd5e1] [bold #ffffff]{len(subjects)}[/bold #ffffff]"
     )
     console.print(Panel(info, box=box.ROUNDED, border_style="#38bdf8", expand=False))
 
 def pause():
-    questionary.press_any_key_to_continue("Press any key to continue...", style=CUSTOM_STYLE).ask()
+    questionary.press_any_key_to_continue("Nhấn phím bất kỳ để tiếp tục...", style=CUSTOM_STYLE).ask()
 
 def main():
     students, rooms, subjects = load_all_data()
@@ -152,33 +153,37 @@ def main():
     while True:
         show_header(students, rooms, subjects)
         choice = questionary.select(
-            "Select an option:",
+            "Chọn chức năng:",
             choices=[
-                "1. Manage students",
-                "2. Manage rooms",
-                "3. Schedule exams",
-                "4. Statistics",
-                "5. Generate data",
-                "0. Exit"
+                "1. Quản lý thí sinh",
+                "2. Quản lý phòng thi",
+                "3. Lập lịch thi",
+                "4. Thống kê & Phân tích",
+                "5. Tạo dữ liệu giả lập",
+                "0. Thoát"
             ],
             style=CUSTOM_STYLE,
             pointer=">",
-            instruction="Use arrow keys to navigate and Enter to select"
+            instruction="Dùng phím mũi tên để di chuyển, Enter để chọn"
         ).ask()
 
         if choice is None or choice.startswith("0"):
+            console.print("[bold #34d399]Tạm biệt![/bold #34d399]")
             break
 
         elif choice.startswith("5"):
-            with open(os.path.join(SCRIPT_DIR, "room.json"), "w", encoding="utf-8") as f:
-                json.dump(generate_room(), f, ensure_ascii=False, indent=4)
-            with open(os.path.join(SCRIPT_DIR, "student.json"), "w", encoding="utf-8") as f:
-                json.dump([generate_student() for _ in range(random.randint(8000, 9000))], f, ensure_ascii=False, indent=4)
-            used_id.clear()
-            students, rooms, subjects = load_all_data()
-            console.print("[bold green]Tạo dữ liệu giả lập thành công![/bold green]")
+            with console.status("[bold #38bdf8]Đang sinh dữ liệu mẫu...[/bold #38bdf8]", spinner="dots"):
+                used_id.clear()
+                with open(os.path.join(SCRIPT_DIR, "room.json"), "w", encoding="utf-8") as f:
+                    json.dump(generate_room(), f, ensure_ascii=False, indent=4)
+                with open(os.path.join(SCRIPT_DIR, "student.json"), "w", encoding="utf-8") as f:
+                    json.dump([generate_student() for _ in range(random.randint(8000, 9000))], f, ensure_ascii=False, indent=4)
+                students, rooms, subjects = load_all_data()
+            console.print("[bold #34d399]Tạo dữ liệu giả lập thành công![/bold #34d399]")
         elif choice.startswith("3"):
             show_schedule(students, rooms, subjects)
+        else:
+            console.print("[bold #facc15]Chức năng này đang được phát triển...[/bold #facc15]")
         pause()
 
 if __name__ == "__main__":
