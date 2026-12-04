@@ -7,7 +7,7 @@
 - Thêm `#pragma once` vào trước mỗi file `.h` (để tránh lỗi include trùng).
 - Các CTDL trong `ds/` viết dạng `struct` có **method thành viên** (`.size()`, `.push_back()`, `operator[]`...) đồng bộ với `ds/graph.h`.
 - `DynamicArray<T>` cần cài đủ **Copy Constructor, `operator=`, Destructor (Rule of Three)** để tránh lỗi con trỏ thô (Double Free) khi lồng `DynamicArray<std::string>` bên trong `Student`.
-- Khi cập nhật `include/module.h`, đặt `Student`, `Room`, `RoomAssignment` **sau** `ExamSlot` (vì `RoomAssignment` có chứa trường `ExamSlot exam;`).
+- Thêm file CTDL mới (`vector.h`, `hashtable.h`...) vào `include/ds.h`; các file `modules/*.cpp` chỉ cần `#include "module.h"` (đã gồm sẵn `ds.h`), hoặc `#include "ds.h"` nếu chỉ cần test riêng CTDL (tránh dùng `using namespace std;` trong file `.h`).
 * Giả sử số sinh viên là từ 8000-9000 thuộc hoặc FaMI hoặc SoICT (cụ thể là ngành IT1 hoặc MI1), tổng số môn thi hiện tại là 108 môn, số môn/SV từ 1->7 (tùy năm học), số phòng thi 30->40 phòng, sức chứa của phòng 30->80 chỗ.
 ---
 
