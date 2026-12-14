@@ -1,6 +1,9 @@
 #pragma once
+
 #include <string>
 #include "../ds/vector.h"
+#include "../ds/hashtable.h"
+#include "ds.h"
 
 using namespace std;
 
@@ -28,12 +31,38 @@ struct RoomAssignment {
     int col;
 };
 
-int addStudent(const Student &st);
-int updateStudent(const Student &st);
-int removeStudent(const string &studentID);
-int findStudent(const string &studentID, Student &outStudent);
-int getAllStudents(DynamicArray<Student> &outList);
+struct StudentManager {
+    DynamicArray<Student> studentList;
+    HashTable studentIndexMap;
+    DynamicArray<Room> roomList;
 
-int addRoom(const Room &room);
-int getAllRooms(DynamicArray<Room> &outList);
-int assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList);
+    int addStudent(const Student &st);
+    int updateStudent(const Student &st);
+    int removeStudent(const string &studentID);
+    int findStudent(const string &studentID, Student &outStudent);
+    int getAllStudents(DynamicArray<Student> &outList);
+
+    int addRoom(const Room &room);
+    int getAllRooms(DynamicArray<Room> &outList);
+    int assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList);
+};
+
+struct Subject {
+    std::string subjectID;
+    std::string subjectName;
+};
+
+struct ExamSlot {
+    std::string subjectID;
+    std::string subjectName;
+    std::string roomID;
+    int slotID;
+    int studentCount;
+};
+
+int addSubject(const Subject& subj);
+int getAllSubjects(DynamicArray<Subject>& outList);
+int buildConflictGraph();
+bool hasConflict(const std::string& subjA, const std::string& subjB);
+int generateSchedule(DynamicArray<ExamSlot>& outSlots);
+

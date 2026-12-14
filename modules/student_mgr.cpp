@@ -1,12 +1,7 @@
 #include "../include/module.h"
 #include "../ds/hashtable.h"
-#include <algorithm>
 
 using namespace std;
-
-static DynamicArray<Student> studentList;
-static HashTable studentIndexMap;
-static DynamicArray<Room> roomList;
 
 static Student cloneStudent(const Student &src) {
     Student dest;
@@ -30,24 +25,30 @@ static bool hasSubject(const Student &st, const string &subjectId) {
     return false;
 }
 
-static void quickSortList(DynamicArray<Student> &arr, int left, int right) {
+static void quickSortList(DynamicArray<Student> &list, int left, int right) {
     if (left >= right) return;
-    string pivot = arr.data[(left + right) / 2].studentID;
-    int i = left, j = right;
-    while (i <= j) {
-        while (arr.data[i].studentID < pivot) i++;
-        while (arr.data[j].studentID > pivot) j--;
-        if (i <= j) {
-            swap(arr.data[i], arr.data[j]);
+
+    Student pivot = list.data[right];
+    int i = left - 1;
+
+    for (int j = left; j < right; ++j) {
+        if (list.data[j].studentID < pivot.studentID) {
             i++;
-            j--;
+            Student temp = list.data[i];
+            list.data[i] = list.data[j];
+            list.data[j] = temp;
         }
     }
-    if (left < j) quickSortList(arr, left, j);
-    if (i < right) quickSortList(arr, i, right);
+
+    Student temp = list.data[i + 1];
+    list.data[i + 1] = list.data[right];
+    list.data[right] = temp;
+
+    quickSortList(list, left, i);
+    quickSortList(list, i + 2, right);
 }
 
-int addStudent(const Student &st) {
+int StudentManager::addStudent(const Student &st) {
     if(st.studentID.empty()) return -1;
     
     int existingIdx = -1;
@@ -61,7 +62,7 @@ int addStudent(const Student &st) {
     return 0;
 }
 
-int updateStudent(const Student &st) {
+int StudentManager::updateStudent(const Student &st) {
     int idx = -1;
     if(!studentIndexMap.find(st.studentID, idx)) {
         return -1;
@@ -72,7 +73,7 @@ int updateStudent(const Student &st) {
     return 0;
 }
 
-int removeStudent(const string &studentID) {
+int StudentManager::removeStudent(const string &studentID) {
     int idx = -1;
     if(!studentIndexMap.find(studentID, idx)) {
         return -1;
@@ -90,7 +91,7 @@ int removeStudent(const string &studentID) {
     return 0;
 }
 
-int findStudent(const string &studentID, Student &outStudent) {
+int StudentManager::findStudent(const string &studentID, Student &outStudent) {
     int idx = -1;
     if(!studentIndexMap.find(studentID, idx)) {
         return -1;
@@ -101,7 +102,7 @@ int findStudent(const string &studentID, Student &outStudent) {
     return 0;
 }
 
-int getAllStudents(DynamicArray<Student> &outList) {
+int StudentManager::getAllStudents(DynamicArray<Student> &outList) {
     for(int i = 0; i < outList.size; i++) {
         outList.data[i].subjects.free();
     }
@@ -113,7 +114,7 @@ int getAllStudents(DynamicArray<Student> &outList) {
     return 0;
 }
 
-int addRoom(const Room &room) {
+int StudentManager::addRoom(const Room &room) {
     if(room.roomId.empty()||room.rows <= 0 || room.cols <= 0) return -1;
 
     for(int i = 0; i < roomList.size; i++) {
@@ -126,7 +127,7 @@ int addRoom(const Room &room) {
     return 0;
 }
 
-int getAllRooms(DynamicArray<Room> &outList) {
+int StudentManager::getAllRooms(DynamicArray<Room> &outList) {
     outList.size = 0;
     for(int i = 0; i < roomList.size; i++) {
         outList.pushBack(roomList.data[i]);
@@ -134,7 +135,7 @@ int getAllRooms(DynamicArray<Room> &outList) {
     return 0;
 }
 
-int assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList) {
+int StudentManager::assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList) {
     outList.size = 0;
     
     DynamicArray<Student> candidates;
