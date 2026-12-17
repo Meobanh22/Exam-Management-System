@@ -1,8 +1,6 @@
 #pragma once
 
 #include <string>
-#include "../ds/vector.h"
-#include "../ds/hashtable.h"
 #include "ds.h"
 
 using namespace std;
@@ -17,7 +15,7 @@ struct Student {
 };
 
 struct Room {
-    string roomId;
+    string roomID;
     int rows;
     int cols;
 };
@@ -26,7 +24,7 @@ struct RoomAssignment {
     string studentID;
     string name;
     string subjectId;
-    string roomId;
+    string roomID;
     int row;
     int col;
 };
@@ -62,7 +60,7 @@ struct ExamSlot {
 
 int addSubject(const Subject& subj);
 int getAllSubjects(DynamicArray<Subject>& outList);
-int buildConflictGraph();
+int buildConflictGraph(StudentManager& mgr);
 bool hasConflict(const std::string& subjA, const std::string& subjB);
-int generateSchedule(DynamicArray<ExamSlot>& outSlots);
+int generateSchedule(StudentManager& mgr, DynamicArray<ExamSlot>& outSlots);
 

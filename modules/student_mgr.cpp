@@ -115,10 +115,10 @@ int StudentManager::getAllStudents(DynamicArray<Student> &outList) {
 }
 
 int StudentManager::addRoom(const Room &room) {
-    if(room.roomId.empty()||room.rows <= 0 || room.cols <= 0) return -1;
+    if(room.roomID.empty()||room.rows <= 0 || room.cols <= 0) return -1;
 
     for(int i = 0; i < roomList.size; i++) {
-        if(roomList.data[i].roomId == room.roomId) {
+        if(roomList.data[i].roomID == room.roomID) {
             return -1;
         }
     }
@@ -159,7 +159,7 @@ int StudentManager::assignRooms(const string &subjectId, DynamicArray<RoomAssign
                 seat.studentID = candidates.data[candidateIdx].studentID;
                 seat.name = candidates.data[candidateIdx].name;
                 seat.subjectId = subjectId;
-                seat.roomId = currentRoom.roomId;
+                seat.roomID = currentRoom.roomID;
                 seat.row = row;
                 seat.col = col;
 
