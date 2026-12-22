@@ -158,7 +158,7 @@ int generateSchedule(StudentManager& mgr, DynamicArray<ExamSlot>& outSlots) {
         slot.subjectName = subjects[i].subjectName;
         slot.slotID = colors[i];
         slot.studentCount = studentCounts[i];
-        slot.roomID = assignedRooms[i];
+        slot.roomIDs = assignedRooms[i];
         outSlots.pushBack(slot);
     }
     return 0;

@@ -31,7 +31,7 @@ struct Room {
 struct RoomAssignment {
     std::string studentID;
     std::string name;
-    ExamSlot exam;
+    std::string subjectID;
     int row;        // Vị trí hàng (1...rows)
     int col;        // Vị trí cột (1..cols)
 };
@@ -60,7 +60,7 @@ struct Subject {
 struct ExamSlot {
     std::string subjectID;
     std::string subjectName;
-    std::string roomID;
+    std::string roomIDs;
     int slotID;
     int studentCount;
 };
@@ -71,7 +71,7 @@ int buildConflictGraph();
 bool hasConflict(const std::string& subjA, const std::string& subjB);
 int generateSchedule(DynamicArray<ExamSlot>& outSlots);
 ```
-*(Ghi chú: `buildConflictGraph` gọi `getAllStudents()`, nối cạnh 2 môn nếu có ít nhất 1 thí sinh thi cả 2 môn; `generateSchedule` tô màu đồ thị Welsh-Powell kết hợp phân bổ phòng thi tham lam theo từng ca (`ExamSlot.roomID`).)*
+*(Ghi chú: `buildConflictGraph` gọi `getAllStudents()`, nối cạnh 2 môn nếu có ít nhất 1 thí sinh thi cả 2 môn; `generateSchedule` tô màu đồ thị Welsh-Powell kết hợp phân bổ phòng thi tham lam theo từng ca (`ExamSlot.roomIDs`).)*
 
 ---
 

@@ -8,7 +8,7 @@ struct Student {
     std::string name;
     std::string gender;
     std::string dob;
-    std::string school;
+    std::string major;
     DynamicArray<std::string> subjects;
 };
 
@@ -40,7 +40,7 @@ struct StudentManager {
 
     int addRoom(const Room &room);
     int getAllRooms(DynamicArray<Room> &outList);
-    int assignRooms(const std::string &subjectId, DynamicArray<RoomAssignment> &outList);
+    int assignRooms(const std::string &subjectId, const DynamicArray<std::string> &allowedRoomIDs, DynamicArray<RoomAssignment> &outList);
 };
 
 struct Subject {
@@ -51,7 +51,7 @@ struct Subject {
 struct ExamSlot {
     std::string subjectID;
     std::string subjectName;
-    std::string roomID;
+    std::string roomIDs;
     int slotID;
     int studentCount;
 };
