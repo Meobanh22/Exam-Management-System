@@ -8,7 +8,7 @@ struct MaxCmp {
 template <typename T>
 struct MinCmp {
     bool operator()(const T& a, const T& b) const{
-        return a < b
+        return a < b;
     }
 };
 template <typename T, typename Compare = MaxCmp<T>>

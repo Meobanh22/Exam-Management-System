@@ -77,7 +77,7 @@ struct Queue {
         return true;
     }
     int size() const{
-        return sz == 0;
+        return sz;
     }
     bool empty() const {
         return sz == 0;
