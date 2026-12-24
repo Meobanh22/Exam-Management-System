@@ -44,7 +44,7 @@ struct StudentManager {
 
     int addRoom(const Room &room);
     int getAllRooms(DynamicArray<Room> &outList);
-    int assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList);
+    int assignRooms(const string &subjectId, const DynamicArray<string> &rooms, DynamicArray<RoomAssignment> &outList);
 };
 
 struct Subject {

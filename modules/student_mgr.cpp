@@ -135,7 +135,7 @@ int StudentManager::getAllRooms(DynamicArray<Room> &outList) {
     return 0;
 }
 
-int StudentManager::assignRooms(const string &subjectId, DynamicArray<RoomAssignment> &outList) {
+int StudentManager::assignRooms(const string &subjectId, const DynamicArray<string> &rooms, DynamicArray<RoomAssignment> &outList) {
     outList.size = 0;
     
     DynamicArray<Student> candidates;
@@ -151,8 +151,22 @@ int StudentManager::assignRooms(const string &subjectId, DynamicArray<RoomAssign
 
     quickSortList(candidates, 0, candidates.size - 1);
     int candidateIdx = 0;
-    for(int r = 0; r < roomList.size && candidateIdx < candidates.size; r++) {
-        Room currentRoom = roomList.data[r];
+    for(int r = 0; r < rooms.size && candidateIdx < candidates.size; r++) {
+        string targetRoomId = rooms.data[r];
+
+        int roomIdx = -1;
+        for(int i = 0; i < roomList.size; i++) {
+            if(roomList.data[i].roomId == targetRoomId) {
+                roomIdx = i;
+                break;
+            }
+        }
+
+        if(roomIdx == -1) {
+            continue;
+        }
+
+        Room currentRoom = roomList.data[roomIdx];
         for(int row = 1; row <= currentRoom.rows && candidateIdx < candidates.size; row++) {
             for(int col = 1; col <= currentRoom.cols && candidateIdx < candidates.size; col++) {
                 RoomAssignment seat;
