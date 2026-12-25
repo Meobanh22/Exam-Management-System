@@ -28,32 +28,32 @@ int addSubject(const Subject& subj){
 }
 int getAllSubjects(DynamicArray<Subject>& outList){
     for (int i = 0; i < subjectGraph.size(); i++){
-        outList.push_back(subjects[i]);
+        outList.pushBack(subjects[i]);
     }
     return 0;
 }
-int buildConflictGraph(){
+int buildConflictGraph(StudentManager& mgr){
     DynamicArray<Student> studentList;
-    getAllStudents(studentList);
-    if (studentList.size() == 0) return -1;
+    mgr.getAllStudents(studentList);
+    if (studentList.size == 0) return -1;
 
     for (int i = 0; i < subjectCount; i++) {
         studentCounts[i] = 0;
     }
-    for (int i = 0; i < studentList.size(); i++) {
-        Student& st = studentList[i];
-        for (int j = 0; j < st.subjects.size(); j++) {
-            int idx = findSubjectIndex(st.subjects[j]);
+    for (int i = 0; i < studentList.size; i++) {
+        Student& st = studentList.data[i];
+        for (int j = 0; j < st.subjects.size; j++) {
+            int idx = findSubjectIndex(st.subjects.data[j]);
             if (idx != -1) studentCounts[idx]++;
         }
     }
 
-    for (int i = 0; i < studentList.size(); i++) {
-        Student& st = studentList[i];
-        for (int a = 0; a < st.subjects.size(); a++) {
-            for (int b = a + 1; b < st.subjects.size(); b++) {
-                int idxA = findSubjectIndex(st.subjects[a]);
-                int idxB = findSubjectIndex(st.subjects[b]);
+    for (int i = 0; i < studentList.size; i++) {
+        Student& st = studentList.data[i];
+        for (int a = 0; a < st.subjects.size; a++) {
+            for (int b = a + 1; b < st.subjects.size; b++) {
+                int idxA = findSubjectIndex(st.subjects.data[a]);
+                int idxB = findSubjectIndex(st.subjects.data[b]);
                 if (idxA != -1 && idxB != -1) {
                     subjectGraph.addEdge(idxA, idxB);
                 }
@@ -70,7 +70,7 @@ bool hasConflict(const std::string& subjA, const std::string& subjB){
     }
     return subjectGraph.hasEdge(idxA, idxB);
 }
-int generateSchedule(DynamicArray<ExamSlot>& outSlots) {
+int generateSchedule(StudentManager& mgr, DynamicArray<ExamSlot>& outSlots) {
     if (subjectCount == 0) return -1;
 
     int order[MAX_VERTICES];
@@ -96,24 +96,24 @@ int generateSchedule(DynamicArray<ExamSlot>& outSlots) {
     int colorsUsed = 0;
 
     DynamicArray<Room> rooms;
-    getAllRooms(rooms);
+    mgr.getAllRooms(rooms);
     std::string assignedRooms[MAX_VERTICES];
-    int roomSlot[rooms.size()];
-    for (int k = 0; k < rooms.size(); k++) {
+    int roomSlot[rooms.size];
+    for (int k = 0; k < rooms.size; k++) {
         roomSlot[k] = 0;
     }
-    for (int i = 0; i < rooms.size(); i++) {
-        for (int j = i + 1; j < rooms.size(); j++) {
-            if (rooms[i].rows * rooms[i].cols < rooms[j].rows * rooms[j].cols) {
-                Room temp = rooms[i];
-                rooms[i] = rooms[j];
-                rooms[j] = temp;
+    for (int i = 0; i < rooms.size; i++) {
+        for (int j = i + 1; j < rooms.size; j++) {
+            if (rooms.data[i].rows * rooms.data[i].cols < rooms.data[j].rows * rooms.data[j].cols) {
+                Room temp = rooms.data[i];
+                rooms.data[i] = rooms.data[j];
+                rooms.data[j] = temp;
             }
         }
     }
 
     while (colorsUsed < subjectCount) {
-        for (int j = 0; j < rooms.size(); j++) {
+        for (int j = 0; j < rooms.size; j++) {
             roomSlot[j] = 0;
         }
         for (int i = 0; i < subjectCount; i++) {
@@ -131,9 +131,9 @@ int generateSchedule(DynamicArray<ExamSlot>& outSlots) {
             int tempPicked[100];
             int tempCount = 0;
             int student = studentCounts[u];
-            for (int k = 0; k < rooms.size(); k++) {
+            for (int k = 0; k < rooms.size; k++) {
                 if (roomSlot[k] == 0 ){
-                    student -= rooms[k].rows * rooms[k].cols;
+                    student -= rooms.data[k].rows * rooms.data[k].cols;
                     tempPicked[tempCount++] = k;
                     if (student <= 0) break;
                 }
@@ -144,7 +144,7 @@ int generateSchedule(DynamicArray<ExamSlot>& outSlots) {
                 for (int p = 0; p < tempCount; p++) {
                     roomSlot[tempPicked[p]] = 1;
                     if (p > 0) assignedRooms[u] += ",";
-                    assignedRooms[u] += rooms[tempPicked[p]].roomID; 
+                    assignedRooms[u] += rooms.data[tempPicked[p]].roomID; 
                 }
             }
 
@@ -158,8 +158,8 @@ int generateSchedule(DynamicArray<ExamSlot>& outSlots) {
         slot.subjectName = subjects[i].subjectName;
         slot.slotID = colors[i];
         slot.studentCount = studentCounts[i];
-        slot.roomID = assignedRooms[i];
-        outSlots.push_back(slot);
+        slot.roomIDs = assignedRooms[i];
+        outSlots.pushBack(slot);
     }
     return 0;
 }

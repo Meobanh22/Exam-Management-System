@@ -9,7 +9,7 @@ static Student cloneStudent(const Student &src) {
     dest.name = src.name;
     dest.gender = src.gender;
     dest.dob = src.dob;
-    dest.school = src.school;
+    dest.major = src.major;
     for (int i = 0; i < src.subjects.size; ++i) {
         dest.subjects.pushBack(src.subjects.data[i]);
     }
@@ -115,10 +115,10 @@ int StudentManager::getAllStudents(DynamicArray<Student> &outList) {
 }
 
 int StudentManager::addRoom(const Room &room) {
-    if(room.roomId.empty()||room.rows <= 0 || room.cols <= 0) return -1;
+    if(room.roomID.empty()||room.rows <= 0 || room.cols <= 0) return -1;
 
     for(int i = 0; i < roomList.size; i++) {
-        if(roomList.data[i].roomId == room.roomId) {
+        if(roomList.data[i].roomID == room.roomID) {
             return -1;
         }
     }
@@ -135,7 +135,7 @@ int StudentManager::getAllRooms(DynamicArray<Room> &outList) {
     return 0;
 }
 
-int StudentManager::assignRooms(const string &subjectId, const DynamicArray<string> &rooms, DynamicArray<RoomAssignment> &outList) {
+int StudentManager::assignRooms(const string &subjectId, const DynamicArray<string> &allowedRoomIDs, DynamicArray<RoomAssignment> &outList) {
     outList.size = 0;
     
     DynamicArray<Student> candidates;
@@ -151,21 +151,15 @@ int StudentManager::assignRooms(const string &subjectId, const DynamicArray<stri
 
     quickSortList(candidates, 0, candidates.size - 1);
     int candidateIdx = 0;
-    for(int r = 0; r < rooms.size && candidateIdx < candidates.size; r++) {
-        string targetRoomId = rooms.data[r];
-
+    for(int a = 0; a < allowedRoomIDs.size && candidateIdx < candidates.size; a++) {
         int roomIdx = -1;
-        for(int i = 0; i < roomList.size; i++) {
-            if(roomList.data[i].roomId == targetRoomId) {
-                roomIdx = i;
+        for(int r = 0; r < roomList.size; r++) {
+            if(roomList.data[r].roomID == allowedRoomIDs.data[a]) {
+                roomIdx = r;
                 break;
             }
         }
-
-        if(roomIdx == -1) {
-            continue;
-        }
-
+        if(roomIdx == -1) continue;
         Room currentRoom = roomList.data[roomIdx];
         for(int row = 1; row <= currentRoom.rows && candidateIdx < candidates.size; row++) {
             for(int col = 1; col <= currentRoom.cols && candidateIdx < candidates.size; col++) {
@@ -173,7 +167,7 @@ int StudentManager::assignRooms(const string &subjectId, const DynamicArray<stri
                 seat.studentID = candidates.data[candidateIdx].studentID;
                 seat.name = candidates.data[candidateIdx].name;
                 seat.subjectId = subjectId;
-                seat.roomId = currentRoom.roomId;
+                seat.roomID = currentRoom.roomID;
                 seat.row = row;
                 seat.col = col;
 

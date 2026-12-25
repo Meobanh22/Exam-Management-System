@@ -1,32 +1,28 @@
 #pragma once
 
 #include <string>
-#include "../ds/vector.h"
-#include "../ds/hashtable.h"
 #include "ds.h"
 
-using namespace std;
-
 struct Student {
-    string studentID;
-    string name;
-    string gender;
-    string dob;
-    string school;
-    DynamicArray<string> subjects;
+    std::string studentID;
+    std::string name;
+    std::string gender;
+    std::string dob;
+    std::string major;
+    DynamicArray<std::string> subjects;
 };
 
 struct Room {
-    string roomId;
+    std::string roomID;
     int rows;
     int cols;
 };
 
 struct RoomAssignment {
-    string studentID;
-    string name;
-    string subjectId;
-    string roomId;
+    std::string studentID;
+    std::string name;
+    std::string subjectId;
+    std::string roomID;
     int row;
     int col;
 };
@@ -38,13 +34,13 @@ struct StudentManager {
 
     int addStudent(const Student &st);
     int updateStudent(const Student &st);
-    int removeStudent(const string &studentID);
-    int findStudent(const string &studentID, Student &outStudent);
+    int removeStudent(const std::string &studentID);
+    int findStudent(const std::string &studentID, Student &outStudent);
     int getAllStudents(DynamicArray<Student> &outList);
 
     int addRoom(const Room &room);
     int getAllRooms(DynamicArray<Room> &outList);
-    int assignRooms(const string &subjectId, const DynamicArray<string> &rooms, DynamicArray<RoomAssignment> &outList);
+    int assignRooms(const std::string &subjectId, const DynamicArray<std::string> &allowedRoomIDs, DynamicArray<RoomAssignment> &outList);
 };
 
 struct Subject {
@@ -55,14 +51,14 @@ struct Subject {
 struct ExamSlot {
     std::string subjectID;
     std::string subjectName;
-    std::string roomID;
+    std::string roomIDs;
     int slotID;
     int studentCount;
 };
 
 int addSubject(const Subject& subj);
 int getAllSubjects(DynamicArray<Subject>& outList);
-int buildConflictGraph();
+int buildConflictGraph(StudentManager& mgr);
 bool hasConflict(const std::string& subjA, const std::string& subjB);
-int generateSchedule(DynamicArray<ExamSlot>& outSlots);
+int generateSchedule(StudentManager& mgr, DynamicArray<ExamSlot>& outSlots);
 

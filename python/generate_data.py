@@ -64,13 +64,13 @@ def generate_name():
 def generate_studentId(year):
     return year+f"{random.randint(10000,20000)}" if year == "2026" or year == "2025" else year+f"{random.randint(1000,9999)}"
 
-with open(os.path.join(SCRIPT_DIR, "FaMI.json"), "r", encoding="utf-8") as f:
+with open(os.path.join(SCRIPT_DIR, "MI1.json"), "r", encoding="utf-8") as f:
     data_fami = json.load(f)
-with open(os.path.join(SCRIPT_DIR, "SoICT.json"), "r", encoding="utf-8") as f:
+with open(os.path.join(SCRIPT_DIR, "IT1.json"), "r", encoding="utf-8") as f:
     data_soict = json.load(f)
 
-def generate_subjects(num_subjects, school, year):
-    data = data_fami if school == "FaMI" else data_soict
+def generate_subjects(num_subjects, major, year):
+    data = data_fami if major == "MI1" else data_soict
     years = [1, 2, 3, 4]
     rates = {1: [1, 0, 0, 0], 
              2: [0.1, 0.8, 0.1, 0], 
@@ -112,17 +112,17 @@ def generate_student():
     used_id.add(studentId)
     name, gender = generate_name()
     gender = "Female" if gender == "F" else "Male"
-    school = random.choices(["FaMI","SoICT"], [0.20,0.80])[0]
+    major = random.choices(["MI1", "IT1"], [0.20, 0.80])[0]
     study_year = min(5, 2009 - year)
     num_subjects = random.choices(range(1, 8), SUBJECT_COUNT_RATES[study_year])[0]
-    subjectIDs = generate_subjects(num_subjects, school, study_year)
+    subjectIDs = generate_subjects(num_subjects, major, study_year)
     subjectIDs = [s["code"] for s in subjectIDs]
     return {
         "studentId": studentId,
         "name": name,
         "gender": gender,
         "dob": dob,
-        "school": school,
+        "major": major,
         "subjectIDs": subjectIDs
     }
 
