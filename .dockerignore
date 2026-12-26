@@ -1,0 +1,10 @@
+.git
+.venv
+bin
+__pycache__
+python/__pycache__
+*.pyc
+*.png
+*.pdf
+*.md
+scrap.py

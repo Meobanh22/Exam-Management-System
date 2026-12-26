@@ -91,9 +91,13 @@ def main():
         plt.savefig(filename, dpi=200, facecolor="#ffffff")
         plt.close(fig)
 
-    save_chart(all_subject, t_schedules, "Thời gian lập lịch thi (ms)", "Số môn học (V)", "Thời gian (ms)", "#0284c7", "generateSchedule (Welsh-Powell)", "bench_schedule.png")
-    save_chart(datas, t_find_student, "Thời gian tra cứu SV trung bình (µs)", "Số sinh viên (N)", "Thời gian (µs)", "#059669", "findStudent (HashTable)", "bench_find_student.png")
-    save_chart(datas, t_topK, "Thời gian tìm Top-10 SV (ms)", "Số sinh viên (N)", "Thời gian (ms)", "#d97706", "getTopK (MinHeap)", "bench_topk.png")
-    save_chart(all_questions, t_exam, "Thời gian sinh & trộn đề thi (ms)", "Số câu hỏi trong đề (Q)", "Thời gian (ms)", "#7c3aed", "generateExam (Fisher-Yates)", "bench_exam.png")
+    save_chart(all_subject, t_schedules, "Đồ thị thời gian lập lịch thi (ms)", "Số môn học (V)", "Thời gian (ms)", "#0284c7", "generateSchedule (Welsh-Powell)", "bench_schedule.png")
+    save_chart(datas, t_find_student, "Đồ thị thời gian tra cứu SV trung bình (µs)", "Số sinh viên (N)", "Thời gian (µs)", "#059669", "findStudent (HashTable)", "bench_find_student.png")
+    save_chart(datas, t_topK, "Đồ thị thời gian tìm Top-10 SV (ms)", "Số sinh viên (N)", "Thời gian (ms)", "#d97706", "getTopK (MinHeap)", "bench_topk.png")
+    save_chart(all_questions, t_exam, "Đồ thị thời gian sinh & trộn đề thi (ms)", "Số câu hỏi trong đề (Q)", "Thời gian (ms)", "#7c3aed", "generateExam (Fisher-Yates)", "bench_exam.png")
+
+
+if __name__ == "__main__":
+    main()
 
 
