@@ -27,8 +27,8 @@ RankingState& state() {
 int findScoreIndex(const DynamicArray<ExamScore>& arr,
                    const std::string& studentID,
                    const std::string& subjectID) {
-    for (int i = 0; i < arr.size(); ++i) {
-        if (arr[i].studentID == studentID && arr[i].subjectID == subjectID) {
+    for (int i = 0; i < arr.size; ++i) {
+        if (arr.data[i].studentID == studentID && arr,data[i].subjectID == subjectID) {
             return i;
         }
     }
@@ -36,8 +36,8 @@ int findScoreIndex(const DynamicArray<ExamScore>& arr,
 }
 
 int findAppealIndex(const DynamicArray<AppealRequest>& arr, int requestID) {
-    for (int i = 0; i < arr.size(); ++i) {
-        if (arr[i].requestID == requestID) {
+    for (int i = 0; i < arr.size; ++i) {
+        if (arr.data[i].requestID == requestID) {
             return i;
         }
     }
@@ -45,7 +45,7 @@ int findAppealIndex(const DynamicArray<AppealRequest>& arr, int requestID) {
 }
 
 void assignRanks(DynamicArray<ExamScore>& sortedList) {
-    for (int i = 0; i < sortedList.size(); ++i) {
+    for (int i = 0; i < sortedList.size; ++i) {
         if (i == 0) {
             sortedList[i].rank = 1;
         } else if (sortedList[i].score == sortedList[i - 1].score) {
@@ -68,7 +68,7 @@ int upsertScore(const ExamScore& sc) {
     if (idx != -1) {
         st.scores[idx] = entry;
     } else {
-        st.scores.push_back(entry);
+        st.scores.pushBack(entry);
     }
     return 0;
 }
@@ -81,7 +81,7 @@ int findScore(const std::string& studentID, const std::string& subjectID, ExamSc
     }
     outSc = st.scores[idx];
     int rank = 1;
-    for (int i = 0; i < st.scores.size(); ++i) {
+    for (int i = 0; i < st.scores.size; ++i) {
         if (i == idx) continue;
         if (st.scores[i].subjectID == subjectID && st.scores[i].score > outSc.score) {
             ++rank;
@@ -92,16 +92,16 @@ int findScore(const std::string& studentID, const std::string& subjectID, ExamSc
 }
 
 int getLeaderboard(const std::string& subjectID, DynamicArray<ExamScore>& outList) {
-    outList.clear();
+    outList.size = 0;
     RankingState& st = state();
     Heap<ExamScore, ExamScoreHigher> maxHeap;
-    for (int i = 0; i < st.scores.size(); ++i) {
+    for (int i = 0; i < st.scores.size; ++i) {
         if (st.scores[i].subjectID == subjectID) {
             maxHeap.push(st.scores[i]);
         }
     }
     while (!maxHeap.empty()) {
-        outList.push_back(maxHeap.top());
+        outList.pushBack(maxHeap.top());
         maxHeap.pop();
     }
     assignRanks(outList);
@@ -109,34 +109,33 @@ int getLeaderboard(const std::string& subjectID, DynamicArray<ExamScore>& outLis
 }
 
  getTopK(const std::string& subjectID, int k, DynamicArray<ExamScore>& outList) {
-    outList.clear();
+    outList.size = 0;
     if (k <= 0) {
         return 0;
     }
     RankingState& st = state();
     ExamScoreHigher better;
     Heap<ExamScore, ExamScoreLower> minHeap;
-    for (int i = 0; i < st.scores.size(); ++i) {
+    for (int i = 0; i < st.scores.size; ++i) {
         if (st.scores[i].subjectID != subjectID) continue;
-        if (minHeap.size() < k) {
+        if (minHeap.size < k) {
             minHeap.push(st.scores[i]);
         } else if (better(st.scores[i], minHeap.top())) {
             minHeap.pop();
             minHeap.push(st.scores[i]);
         }
     }
-    int m = minHeap.size();
+    int m = minHeap.size;
     if (m == 0) {
         return 0;
     }
-    DynamicArray<ExamScore> temp;
-    temp.reserve(m);
+    DynamicArray<ExamScore> temp(m);
     while (!minHeap.empty()) {
-        temp.push_back(minHeap.top());
+        temp.pushBack(minHeap.top());
         minHeap.pop();
     }
     for (int i = m - 1; i >= 0; --i) {
-        outList.push_back(temp[i]);
+        outList.pushBack(temp[i]);
     }
     assignRanks(outList);
     return 0;
@@ -160,7 +159,7 @@ int submitAppeal(const std::string& studentID, const std::string& subjectID, con
     req.oldScore = currentScore;
     req.newScore = currentScore;
     req.status = 0; // 0 = Dang xu ly
-    st.appeals.push_back(req);
+    st.appeals.pushBack(req);
     st.pendingQueue.push(req.requestID);
     return req.requestID;
 }
@@ -208,11 +207,11 @@ int processNextAppeal(bool approve, double updatedScore, AppealRequest& outProce
 }
 
 int listPendingAppeals(DynamicArray<AppealRequest>& outList) {
-    outList.clear();
+    outList.size = 0;
     RankingState& st = state();
-    for (int i = 0; i < st.appeals.size(); ++i) {
+    for (int i = 0; i < st.appeals.size; ++i) {
         if (st.appeals[i].status == 0) {
-            outList.push_back(st.appeals[i]);
+            outList.pushBack(st.appeals[i]);
         }
     }
     return 0;
