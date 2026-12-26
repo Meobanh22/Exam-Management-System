@@ -98,6 +98,11 @@ SUBJECT_COUNT_RATES = {
     5: [0.25, 0.25, 0.25, 0.15, 0.05, 0.05, 0],
 }
 
+def generate_score():
+    score = random.gauss(6.5, 2)
+    score = max(0, min(10, score))
+    return round(score, 1)
+
 used_id = set()
 def generate_student():
     year = random.choices(range(2003, 2009), [0.05, 0.05, 0.25, 0.25, 0.20, 0.20])[0]
@@ -117,13 +122,14 @@ def generate_student():
     num_subjects = random.choices(range(1, 8), SUBJECT_COUNT_RATES[study_year])[0]
     subjectIDs = generate_subjects(num_subjects, major, study_year)
     subjectIDs = [s["code"] for s in subjectIDs]
+    subject = [{s: generate_score()} for s in subjectIDs]
     return {
         "studentId": studentId,
         "name": name,
         "gender": gender,
         "dob": dob,
         "major": major,
-        "subjectIDs": subjectIDs
+        "subjectIDs": subject
     }
 
 def generate_room():
@@ -136,9 +142,36 @@ def generate_room():
         rooms.append({"roomId": room_name, "rows": rows, "cols": cols})
     return rooms
 
+def generate_problems(subject_id, easy=25, mid=20, hard=10, start_id=1):
+    exam_bank = []
+    qid = start_id
+    for diff, count in [(1, easy), (2, mid), (3, hard)]:
+        for i in range(count):
+            exam_bank.append({
+                "questionID": qid,
+                "subjectID": subject_id,
+                "difficulty": diff,
+                "content": f"[{subject_id}]{diff} #{i + 1}?",
+                "options": [f"{c}.{random.randint(100, 999)}" for c in "ABCD"],
+                "correctAns": random.choice("ABCD"),
+            })
+            qid += 1
+    return exam_bank
+
+def generate_exam_bank(easy=25, mid=20, hard=10):
+    bank, qid = [], 1
+    for sub in data_fami + data_soict:
+        qs = generate_problems(sub["code"], easy, mid, hard, start_id=qid)
+        bank.extend(qs)
+        qid += len(qs)
+    return bank
+
+
 if __name__ == "__main__":
     with open(os.path.join(SCRIPT_DIR, "room.json"), "w", encoding="utf-8") as f:
         json.dump(generate_room(), f, ensure_ascii=False, indent=4)
     with open(os.path.join(SCRIPT_DIR, "student.json"), "w", encoding="utf-8") as f:
         json.dump([generate_student() for _ in range(random.randint(8000, 9000))], f, ensure_ascii=False, indent=4)
     used_id.clear()
+    with open(os.path.join(SCRIPT_DIR, "exam_bank.json"), "w", encoding="utf-8") as f:
+        json.dump(generate_exam_bank(100,100,100), f, ensure_ascii=False, indent=4)

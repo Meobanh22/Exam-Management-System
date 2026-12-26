@@ -1,8 +1,6 @@
-import functools
 import json
 import os
 import sys
-import time
 import questionary
 from rich.console import Console
 
@@ -28,20 +26,6 @@ CUSTOM_STYLE = questionary.Style([
 ])
 
 
-def measure_time(func):
-    @functools.wraps(func)
-    def wrapper(*args, **kwargs):
-        t0 = time.perf_counter()
-        result = func(*args, **kwargs)
-        elapsed_ms = (time.perf_counter() - t0) * 1000
-        if elapsed_ms < 1:
-            console.print(f"[#94a3b8]{func.__name__}:[/#94a3b8] [bold #34d399]{elapsed_ms * 1000:.2f} µs[/bold #34d399]")
-        else:
-            console.print(f"[#94a3b8]{func.__name__}:[/#94a3b8] [bold #34d399]{elapsed_ms:.2f} ms[/bold #34d399]")
-        return result
-    return wrapper
-
-
 def load_all_data():
     def load_json(filename):
         path = os.path.join(SCRIPT_DIR, filename)
@@ -52,20 +36,24 @@ def load_all_data():
 
     students = load_json("student.json")
     rooms = load_json("room.json")
+    questions = load_json("exam_bank.json")
     subs = {}
     for item in load_json("MI1.json") + load_json("IT1.json"):
         subs[item["code"]] = item
-    return students, rooms, list(subs.values())
+    return students, rooms, list(subs.values()), questions
 
 
-def init_engine(students, rooms, subjects):
+def init_engine(students, rooms, subjects, questions):
     mgr = exam_core.StudentManager()
     for s in subjects:
         exam_core.add_subject(s["code"], s["name"])
     for r in rooms:
         mgr.add_room(r["roomId"], r["rows"], r["cols"])
     for s in students:
-        mgr.add_student(s["studentId"], s["name"], s["gender"], s["dob"], s["major"], s["subjectIDs"])
+        mgr.add_student(s["studentId"], s["name"], s["gender"], s["dob"], s["major"], [list(t.keys())[0] for t in s["subjectIDs"]])
+    exam_core.reset_exam_bank()
+    for q in questions:
+        exam_core.add_question(q["questionID"], q["subjectID"], q["difficulty"], q["content"], q["options"], q["correctAns"])
     return mgr
 
 def save_students(students):

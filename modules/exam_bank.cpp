@@ -39,52 +39,7 @@
 //        #define EXAM_BANK_DECLARED_IN_MODULE_H
 //  ngay phía trên khối đó. Khối tạm này sẽ tự bị bỏ qua, không bị khai báo trùng.
 // ============================================================================
-#ifndef EXAM_BANK_DECLARED_IN_MODULE_H
-// ----------------------------- BEGIN: ngân hàng câu hỏi ---------------------
-struct Question {
-    int questionID = 0;
-    std::string subjectID;
-    int difficulty = 1;         // 1 = Dễ, 2 = Trung bình, 3 = Khó (theo SPEC)
-    std::string content;        // đề bài
-    std::string options[4];     // 4 lựa chọn A, B, C, D
-    char correctAns = 'A';      // 'A', 'B', 'C', 'D'
-};
 
-struct ExamPaperInfo {
-    std::string examCode;
-    std::string subjectID;
-    int time = 0;               // thời gian làm bài (phút)
-    int totalQuestions = 0;
-};
-
-// Cơ cấu đề mặc định (mức 1 : mức 2 : mức 3 = 20 : 15 : 5 = 40 câu)
-const int DEFAULT_EASY_CNT = 20;
-const int DEFAULT_MED_CNT = 15;
-const int DEFAULT_HARD_CNT = 5;
-
-// --- Theo SPEC ---
-int addQuestion(const Question& q);
-int removeQuestion(int questionID);
-int listQuestions(const std::string& subjectID, int difficultyFilter, DynamicArray<Question>& outList);
-
-int generateExam(const std::string& subjectID, const std::string& examCode, int easyCnt, int medCnt, int hardCnt);
-int listExams(const std::string& subjectID, DynamicArray<ExamPaperInfo>& outList);
-
-int selectExam(const std::string& examCode);
-int nextQuestion(Question& outQ);
-int prevQuestion(Question& outQ);
-int findQuestion(int index, Question& outQ);
-
-// --- Hàm hỗ trợ thêm (giao diện có thể dùng hoặc bỏ qua) ---
-int countQuestions(const std::string& subjectID, int difficulty);   // difficulty 0 = tất cả
-int generateExamCode(const std::string& subjectID, std::string& outCode);   // mã chưa dùng: "<môn>-101"...
-// Sinh numCodes mã đề cùng một cơ cấu; trả về số đề tạo được (>= 0) hoặc mã lỗi âm như generateExam
-int generateExamSet(const std::string& subjectID, int numCodes, int easyCnt, int medCnt, int hardCnt,
-                    DynamicArray<ExamPaperInfo>& outInfos);
-int currentQuestionIndex();     // chỉ số câu hiện tại của đề đang chọn, -1 nếu chưa chọn đề
-void resetExamBank();           // xóa toàn bộ câu hỏi & đề thi (dùng khi nạp lại dữ liệu)
-// ----------------------------- END: ngân hàng câu hỏi -----------------------
-#endif
 
 namespace {
 

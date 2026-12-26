@@ -34,22 +34,36 @@ def find_student(mgr):
     console.print(table)
 
     details_path = os.path.join(SCRIPT_DIR, "exam_details.json")
+
+    scores = os.path.join(SCRIPT_DIR, "student.json")
+
+    sched_map = {}
+    sched_path = os.path.join(SCRIPT_DIR, "exam_schedule.json")
+    if os.path.exists(sched_path):
+        with open(sched_path, "r", encoding="utf-8") as f:
+            sched_map = {item["subject_id"]: item for item in json.load(f)}
+
     if os.path.exists(details_path):
         with open(details_path, "r", encoding="utf-8") as f:
             exam_details = json.load(f)
         subject_table = Table(box=box.ROUNDED, border_style="#38bdf8")
         subject_table.add_column("Mã môn thi", style="bold #ffffff")
         subject_table.add_column("Tên môn thi", style="bold #ffffff")
-        subject_table.add_column("Mã ca thi", style="bold #ffffff")
+        subject_table.add_column("Ngày thi", style="bold #ffffff")
+        subject_table.add_column("Ca & Giờ thi", style="bold #ffffff")
         subject_table.add_column("Phòng thi", style="bold #ffffff")
         subject_table.add_column("Chỗ ngồi", style="bold #ffffff")
+        subject_table.add_column("Điểm thi", style="bold #ffffff")
         for ex in exam_details.get(sv["studentId"], []):
+            sc = sched_map.get(ex["subjectID"], {})
             subject_table.add_row(
                 ex["subjectID"],
                 ex["subjectName"],
-                str(ex["slotID"]),
+                sc.get("date", "N/A"),
+                sc.get("time", "N/A"),
                 ex["roomID"],
                 f"{ex['row']},{ex['col']}",
+                scores["studentID"]["subjectIDs"]
             )
         console.print(subject_table)
 

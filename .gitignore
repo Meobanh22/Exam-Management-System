@@ -44,4 +44,7 @@ test*.cpp
 student.json
 room.json
 QNA.md
+exam_details.json
+exam_schedule.json
+exam_bank.json
 

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import questionary
 from rich import box
 from rich.table import Table
-from core import CUSTOM_STYLE, SCRIPT_DIR, console, exam_core, measure_time, quicksort
+from core import CUSTOM_STYLE, SCRIPT_DIR, console, exam_core, quicksort
 
 SHIFT_PRESETS = {
     "4": ["07:00-09:00", "09:30-11:30", "12:30-14:30", "15:00-17:00"],

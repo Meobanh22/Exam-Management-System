@@ -1,6 +1,6 @@
 #pragma once
 
-const int MAX_VERTICES = 200;
+const int MAX_VERTICES = 500;
 
 struct Graph {
     int vertices[MAX_VERTICES];                 
