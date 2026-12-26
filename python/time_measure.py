@@ -17,26 +17,35 @@ def measure_time(func):
 
 def main():
     datas = [100, 500, 1000, 2000, 4000, 6000, 8000, 10000]    
-    t_schedules, t_find_student, t_topK = [], [], []
+    t_schedules, t_find_student, t_topK, t_exam = [], [], [], []
     rooms = generate_room()
     _, _, subjects, questions = load_all_data()
-    subject = [108, 164, 220, 276, 332, 388, 444, 500]  
+    all_subject = [108, 164, 220, 276, 332, 388, 444, 500]  
     all_students = [generate_student() for _ in range(max(datas))]
+    all_questions = [30, 100, 200, 300, 450, 600, 750, 900]
+    questions += [
+        {"questionID": 100000 + i, "subjectID": "BENCH", "difficulty": (i % 3) + 1,
+         "content": f"Q{i}", "options": ["A", "B", "C", "D"], "correctAns": "A"}
+        for i in range(900)
+    ]
     prev = 0
-    for data in datas:
+    for data, question in zip(datas, all_questions):
         used_id.clear()
         students = all_students[:data]
         mgr = init_engine(students, rooms, subjects, questions)
+
+        # schedule
         exam_core.build_conflict_graph(mgr)
         _, ms_s = measure_time(exam_core.generate_schedule)(mgr)
         subjects += [{"code": random.choices(["MI", "IT"])[0] + str(random.randint(1, 1000)), "name": str(random.randint(1,1000)), "year": random.randint(1, 4)} for _ in range(56)]
 
-
+        # find student
         t0 = time.perf_counter()
         for i in range(5000):
             mgr.find_student(students[i % data]["studentId"])
         us_f = (time.perf_counter() - t0) * 1e6 / 5000
 
+        # top K
         for s in all_students[prev:data]:
             for item in s["subjectIDs"]:
                 for sub, sc in item.items():
@@ -47,9 +56,17 @@ def main():
             exam_core.get_top_k("MI3060", 10)
         ms_t = (time.perf_counter() - t0) * 1000 / 100
 
+        # generate exam
+        k = question // 3
+        ms_exam = min(
+            measure_time(exam_core.generate_exam)("BENCH", f"B-{question}-{r}", k, k, k)[1]
+            for r in range(5)
+        )
+
         t_topK.append(ms_t)
         t_find_student.append(us_f)
         t_schedules.append(ms_s)
+        t_exam.append(ms_exam)
 
     plt.rcParams.update({
         "figure.facecolor": "#ffffff",
@@ -61,33 +78,22 @@ def main():
         "ytick.color": "#334155",
     })
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(18, 4.8))
+    def save_chart(x, y, title, xlabel, ylabel, color, label, filename):
+        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+        ax.plot(x, y, marker="o", color=color, linewidth=2, label=label)
+        ax.set_title(title, fontweight="bold")
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+        ax.set_ylim(0, max(y) * 2)
+        ax.grid(color="#e2e8f0", linestyle="--")
+        ax.legend(facecolor="#ffffff", edgecolor="#cbd5e1")
+        plt.tight_layout()
+        plt.savefig(filename, dpi=200, facecolor="#ffffff")
+        plt.close(fig)
 
-    ax1.plot(subject, t_schedules, marker="o", color="#0284c7", linewidth=2, label="generateSchedule (Welsh-Powell)")
-    ax1.set_title("Thời gian lập lịch thi (ms)", fontweight="bold")
-    ax1.set_xlabel("Số môn học (V)")
-    ax1.set_ylabel("Thời gian (ms)")
-    ax1.set_ylim(0, max(t_schedules) * 2)
-    ax1.grid(color="#e2e8f0", linestyle="--")
-    ax1.legend(facecolor="#ffffff", edgecolor="#cbd5e1")
+    save_chart(all_subject, t_schedules, "Thời gian lập lịch thi (ms)", "Số môn học (V)", "Thời gian (ms)", "#0284c7", "generateSchedule (Welsh-Powell)", "bench_schedule.png")
+    save_chart(datas, t_find_student, "Thời gian tra cứu SV trung bình (µs)", "Số sinh viên (N)", "Thời gian (µs)", "#059669", "findStudent (HashTable)", "bench_find_student.png")
+    save_chart(datas, t_topK, "Thời gian tìm Top-10 SV (ms)", "Số sinh viên (N)", "Thời gian (ms)", "#d97706", "getTopK (MinHeap)", "bench_topk.png")
+    save_chart(all_questions, t_exam, "Thời gian sinh & trộn đề thi (ms)", "Số câu hỏi trong đề (Q)", "Thời gian (ms)", "#7c3aed", "generateExam (Fisher-Yates)", "bench_exam.png")
 
-    ax2.plot(datas, t_find_student, marker="o", color="#059669", linewidth=2, label="findStudent (HashTable)")
-    ax2.set_title("Thời gian tra cứu SV trung bình (µs)", fontweight="bold")
-    ax2.set_xlabel("Số sinh viên (N)")
-    ax2.set_ylabel("Thời gian (µs)")
-    ax2.set_ylim(0, max(t_find_student) * 2)
-    ax2.grid(color="#e2e8f0", linestyle="--")
-    ax2.legend(facecolor="#ffffff", edgecolor="#cbd5e1")
-
-    ax3.plot(datas, t_topK, marker="o", color="#d97706", linewidth=2, label="getTopK (MinHeap)")
-    ax3.set_title("Thời gian tìm Top-10 SV (ms)", fontweight="bold")
-    ax3.set_xlabel("Số sinh viên (N)")
-    ax3.set_ylabel("Thời gian (ms)")
-    ax3.set_ylim(0, max(t_topK) * 2)
-    ax3.grid(color="#e2e8f0", linestyle="--")
-    ax3.legend(facecolor="#ffffff", edgecolor="#cbd5e1")
-
-    plt.tight_layout()
-    plt.savefig("benchmark.png", dpi=200, facecolor="#ffffff")
-    console.print("[bold #059669]Đã xuất benchmark.png![/bold #059669]")
 
